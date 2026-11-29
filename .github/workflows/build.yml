@@ -1,0 +1,20 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: |
+          unzip -o FrameBooster.zip
+          python3 -c 'c=chr(58); s=chr(32); a=s+"android"+c; xml="<?xml version=\"1.0\" encoding=\"utf-8\"?><manifest xmlns"+c+"android=\"http"+c+"//://android.com\"><uses-permission"+a+"name=\"android.permission.SYSTEM_ALERT_WINDOW\"/><uses-permission"+a+"name=\"android.permission.FOREGROUND_SERVICE\"/><uses-permission"+a+"name=\"android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION\"/><uses-permission"+a+"name=\"android.permission.POST_NOTIFICATIONS\"/><application"+a+"label=\"FrameBooster\""+a+"theme=\"@android"+c+"style/Theme.DeviceDefault.NoActionBar\"><activity"+a+"name=\".MainActivity\""+a+"exported=\"true\"><intent-filter><action"+a+"name=\"android.intent.action.MAIN\"/><category"+a+"name=\"android.intent.category.LAUNCHER\"/></intent-filter></activity><service"+a+"name=\".FrameGenService\""+a+"exported=\"false\""+a+"foregroundServiceType=\"mediaProjection\"/></application></manifest>"; open("FrameBooster/app/src/main/AndroidManifest.xml","w").write(xml)'
+          cp -f FrameGenService.kt FrameBooster/app/src/main/java/com/seuapp/framebooster/FrameGenService.kt
+          cd FrameBooster && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrameBooster-APK
+          path: FrameBooster/app/build/outputs/apk/debug/*.apk
