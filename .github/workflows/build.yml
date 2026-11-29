@@ -1,0 +1,20 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - run: |
+          unzip -o FrameBooster.zip
+          python3 -c 'import urllib.parse; open("FrameBooster/app/src/main/AndroidManifest.xml","w").write(urllib.parse.unquote("%3C%3Fxml%20version%3D%221.0%22%20encoding%3D%22utf-8%22%3F%3E%3Cmanifest%20xmlns%3Aandroid%3D%22http%3A%2F%://android.com%2Fapk%2Fres%2Fandroid%22%3E%3Cuses-permission%20android%3Aname%3D%22android.permission.SYSTEM_ALERT_WINDOW%22%2F%3E%3Cuses-permission%20android%3Aname%3D%22android.permission.FOREGROUND_SERVICE%22%2F%3E%3Cuses-permission%20android%3Aname%3D%22android.permission.FOREGROUND_SERVICE_MEDIA_PROJECTION%22%2F%3E%3Cuses-permission%20android%3Aname%3D%22android.permission.POST_NOTIFICATIONS%22%2F%3E%3Capplication%20android%3Alabel%3D%22FrameBooster%22%20android%3Atheme%3D%22%40android%3Astyle%2FTheme.DeviceDefault.NoActionBar%22%3E%3Cactivity%20android%3Aname%3D%22.MainActivity%22%20android%3Aexported%3D%22true%22%3E%3Cintent-filter%3E%3Caction%20android%3Aname%3D%22android.intent.action.MAIN%22%2F%3E%3Ccategory%20android%3Aname%3D%22android.intent.category.LAUNCHER%22%2F%3E%3C%2Fintent-filter%3E%3C%2Factivity%3E%3Cservice%20android%3Aname%3D%22.FrameGenService%22%20android%3Aexported%3D%22false%22%20android%3AforegroundServiceType%3D%22mediaProjection%22%2F%3E%3C%2Fapplication%3E%3C%2Fmanifest%3E"))'
+          cp -f FrameGenService.kt FrameBooster/app/src/main/java/com/seuapp/framebooster/FrameGenService.kt
+          cd FrameBooster && chmod +x gradlew && ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: FrameBooster-APK
+          path: FrameBooster/app/build/outputs/apk/debug/*.apk
