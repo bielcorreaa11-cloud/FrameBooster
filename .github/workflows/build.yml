@@ -1,0 +1,22 @@
+
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+build:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
+- uses: actions/setup-java@v4
+with:
+distribution: 'temurin'
+java-version: '17'
+- run: |
+unzip -o FrameBooster.zip
+cp -f FrameGenService.kt FrameBooster/app/src/main/java/com/seuapp/framebooster/FrameGenService.kt
+cp -f AndroidManifest.xml FrameBooster/app/src/main/AndroidManifest.xml
+sed -i 's/xmlns[^=]*=/xmlns:android=/g; s/android:*name=/ android:name=/g; s/android:*label=/ android:label=/g; s/android:*theme=/ android:theme=/g; s/android:*exported=/ android:exported=/g; s/android:foregroundServiceType=/ android:foregroundServiceType=/g' FrameBooster/app/src/main/AndroidManifest.xml
+cd FrameBooster && chmod +x gradlew && ./gradlew assembleDebug
+- uses: actions/upload-artifact@v4
+with:
+name: FrameBooster-APK
+path: FrameBooster/app/build/outputs/apk/debug/.apk
